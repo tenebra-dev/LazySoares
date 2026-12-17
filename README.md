@@ -18,8 +18,16 @@ e Claude Code integrado.
 
 ## Instalação
 
+Linux/macOS:
+
 ```bash
 git clone https://github.com/tenebra-dev/LazySoares.git ~/.config/nvim
+```
+
+Windows (PowerShell):
+
+```powershell
+git clone https://github.com/tenebra-dev/LazySoares.git $env:LOCALAPPDATA\nvim
 ```
 
 Ao abrir, o lazy.nvim instala os plugins, o mason instala os LSPs/formatters
