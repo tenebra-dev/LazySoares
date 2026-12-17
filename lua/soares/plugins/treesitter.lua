@@ -1,57 +1,54 @@
-return {
-  "nvim-treesitter/nvim-treesitter",
-  event = { "BufReadPre", "BufNewFile" },
-  build = ":TSUpdate",
-  dependencies = {
-    "windwp/nvim-ts-autotag",
-  },
-  config = function()
-    -- import nvim-treesitter plugin
-    local treesitter = require("nvim-treesitter.configs")
+-- nvim-treesitter (branch `main`): reescrita que só instala parsers/queries.
+-- Highlight e folds são do próprio Neovim; aqui só ligamos por filetype.
+-- Requer `tree-sitter` CLI (>= 0.26.1) + compilador C no PATH.
+local PARSERS = {
+	'bash',
+	'css',
+	'diff',
+	'dockerfile',
+	'gitcommit',
+	'gitignore',
+	'graphql',
+	'html',
+	'javascript',
+	'jsdoc',
+	'json',
+	'lua',
+	'luadoc',
+	'markdown',
+	'markdown_inline',
+	'prisma',
+	'query',
+	'regex',
+	'tsx',
+	'typescript',
+	'vim',
+	'vimdoc',
+	'yaml',
+}
 
-    -- configure treesitter
-    treesitter.setup({ -- enable syntax highlighting
-      highlight = {
-        enable = true,
-      },
-      -- enable indentation
-      indent = { enable = true },
-      -- enable autotagging (w/ nvim-ts-autotag plugin)
-      autotag = {
-        enable = true,
-      },
-      -- ensure these language parsers are installed
-      ensure_installed = {
-        "json",
-        "javascript",
-        "typescript",
-        "tsx",
-        "yaml",
-        "html",
-        "css",
-        "prisma",
-        "markdown",
-        "markdown_inline",
-        "svelte",
-        "graphql",
-        "bash",
-        "lua",
-        "vim",
-        "dockerfile",
-        "gitignore",
-        "query",
-        "vimdoc",
-        "c",
-      },
-      incremental_selection = {
-        enable = true,
-        keymaps = {
-          init_selection = "<C-space>",
-          node_incremental = "<C-space>",
-          scope_incremental = false,
-          node_decremental = "<bs>",
-        },
-      },
-    })
-  end,
+local function startTreesitter(args)
+	local lang = vim.treesitter.language.get_lang(args.match)
+	if not lang or not vim.treesitter.language.add(lang) then
+		return
+	end
+
+	vim.treesitter.start(args.buf, lang)
+	vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+end
+
+return {
+	'nvim-treesitter/nvim-treesitter',
+	branch = 'main',
+	lazy = false,
+	build = ':TSUpdate',
+	config = function()
+		require('nvim-treesitter').install(PARSERS)
+
+		vim.api.nvim_create_autocmd('FileType', {
+			group = vim.api.nvim_create_augroup('soares-treesitter', {}),
+			desc = 'Ligar treesitter quando houver parser',
+			callback = startTreesitter,
+		})
+	end,
 }
